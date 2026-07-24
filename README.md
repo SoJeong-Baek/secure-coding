@@ -27,6 +27,24 @@ cp .env.example .env   # 값 확인 후 필요 시 수정 (SESSION_SECRET은 변
 | `SMTP_PASS` | (없음) | SMTP 인증 비밀번호(또는 앱 비밀번호) |
 | `SMTP_FROM` | `SMTP_USER` 값 | 발신자 이메일 주소. 비어 있으면 `SMTP_USER`를 그대로 사용 |
 
+
+### 토스페이먼츠 테스트 키 발급 및 설정
+
+`TOSS_CLIENT_KEY`/`TOSS_SECRET_KEY`는 저장소에 포함돼 있지 않으므로, **결제
+기능을 실제로 테스트해보려면 아래처럼 본인 계정으로 직접 테스트 키를 발급받아 `.env`에 넣어야
+합니다.**
+
+1. [토스페이먼츠 개발자센터](https://docs.tosspayments.com)에서 무료 회원가입
+2. 로그인 후 **내 개발자센터 > API 개별 연동 키** 메뉴로 이동
+3. 기본으로 발급돼 있는 **테스트(Test) 키** 중 아래 두 값을 복사
+   - `Client Key` (예: `test_ck_`로 시작) → `.env`의 `TOSS_CLIENT_KEY`에 붙여넣기
+   - `Secret Key` (예: `test_sk_`로 시작) → `.env`의 `TOSS_SECRET_KEY`에 붙여넣기
+4. 서버 재시작 (`npm start` 또는 `npm run dev`)
+
+테스트 키는 실제 결제가 아니라 토스가 제공하는 테스트 결제창으로 연결되므로 실제 돈이
+빠져나가지 않습니다. 두 값 중 하나라도 비어 있으면 "구매하기"는 에러 없이 "결제 기능 준비
+중" 안내만 표시합니다.
+
 ---
 
 ## 실행 방법
