@@ -1,0 +1,23 @@
+<fieldset>
+  <legend>택배 거래</legend>
+  <div class="radio-row">
+    <label class="radio-inline">
+      <input type="radio" name="parcelDelivery" value="1" data-parcel-yes<%= parcelDelivery === '1' ? ' checked' : '' %> /> 예
+    </label>
+    <label class="radio-inline">
+      <input type="radio" name="parcelDelivery" value="0" data-parcel-no<%= parcelDelivery === '1' ? '' : ' checked' %> /> 아니오
+    </label>
+  </div>
+  <div class="field-sub" data-shipping-fee-section<%= parcelDelivery === '1' ? '' : ' hidden' %>>
+    <p class="hint">배송비</p>
+    <div class="radio-row">
+      <label class="radio-inline">
+        <input type="radio" name="shippingFeeIncluded" value="1"<%= shippingFeeIncluded === '1' ? ' checked' : '' %> /> 배송비 포함
+      </label>
+      <label class="radio-inline">
+        <input type="radio" name="shippingFeeIncluded" value="0"<%= shippingFeeIncluded === '0' ? ' checked' : '' %> /> 배송비 별도
+      </label>
+    </div>
+  </div>
+</fieldset>
+<script src="/js/deliveryOptions.js" defer></script>

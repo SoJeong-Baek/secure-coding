@@ -1,0 +1,9 @@
+<label for="birthYear">생년월일</label>
+<div class="birth-date-fields">
+  <input id="birthYear" name="birthYear" type="number" inputmode="numeric" placeholder="0000" value="<%= form.birthYear %>" required min="1900" max="2100" autocomplete="bday-year" />
+  <span class="birth-date-fields__unit">년</span>
+  <input id="birthMonth" name="birthMonth" type="number" inputmode="numeric" placeholder="00" value="<%= form.birthMonth %>" required min="1" max="12" autocomplete="bday-month" />
+  <span class="birth-date-fields__unit">월</span>
+  <input id="birthDay" name="birthDay" type="number" inputmode="numeric" placeholder="00" value="<%= form.birthDay %>" required min="1" max="31" autocomplete="bday-day" />
+  <span class="birth-date-fields__unit">일</span>
+</div>

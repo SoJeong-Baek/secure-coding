@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h1>아이디 찾기</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <div class="form-centered">
+    <% if (username) { %>
+      <p class="success">회원님의 아이디는 <strong><%= username %></strong> 입니다.</p>
+      <a class="button" href="/login">로그인하러 가기</a>
+    <% } else { %>
+      <form method="post" action="/find-id" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <label for="name">이름</label>
+        <input id="name" name="name" type="text" value="<%= form.name %>" required maxlength="30" />
+
+        <%- include('partials/birthDateFields', { form: form }) %>
+
+        <label for="email">이메일</label>
+        <input id="email" name="email" type="email" value="<%= form.email %>" required maxlength="254" />
+
+        <button type="submit">아이디 찾기</button>
+      </form>
+      <p class="muted">
+        <a href="/login">로그인</a> · <a href="/find-password">비밀번호 찾기</a>
+      </p>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

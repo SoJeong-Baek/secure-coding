@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<div class="card">
+  <h1>배송 정보 입력</h1>
+  <div class="checkout-summary">
+    <% if (product.image_path) { %>
+      <img class="checkout-summary__thumb" src="<%= product.image_path %>" alt="<%= product.name %>" />
+    <% } %>
+    <p class="checkout-summary__name"><%= product.name %></p>
+    <p class="price"><%= product.price.toLocaleString('ko-KR') %>원</p>
+  </div>
+
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+
+  <form method="post" action="/products/<%= product.id %>/buy" class="form-centered" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <label for="recipientName">받는 분 성함</label>
+    <input id="recipientName" name="recipientName" type="text" value="<%= form.recipientName %>" required maxlength="30" />
+
+    <label for="address">배송지 주소</label>
+    <div class="input-with-button">
+      <input id="address" name="address" type="text" value="<%= form.address %>" required minlength="5" maxlength="200" placeholder="주소 검색 버튼으로 입력해 주세요" />
+      <button type="button" class="button" data-address-search="address">주소 검색</button>
+    </div>
+
+    <label for="addressDetail">상세 주소</label>
+    <input id="addressDetail" name="addressDetail" type="text" value="<%= form.addressDetail %>" maxlength="100" placeholder="동/호수 등 상세 주소 (선택)" />
+
+    <label for="phone">연락처</label>
+    <input id="phone" name="phone" type="tel" value="<%= form.phone %>" required minlength="9" maxlength="15" placeholder="010-1234-5678" />
+
+    <label for="message">판매자에게 전달할 요청사항 (선택)</label>
+    <textarea id="message" name="message" maxlength="500" rows="3"><%= form.message %></textarea>
+
+    <label class="checkbox-inline">
+      <input type="checkbox" name="saveAsDefault" /> 이 정보를 기본 배송지로 저장
+    </label>
+
+    <button type="submit" class="button--align-end">다음 (결제하기)</button>
+  </form>
+</div>
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="/js/addressSearch.js" defer></script>
+<%- include('../partials/footer') %>

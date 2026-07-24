@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h1>회원가입</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <div class="form-centered">
+    <form method="post" action="/register" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <label for="username">아이디</label>
+      <input id="username" name="username" type="text" value="<%= form.username %>" required minlength="8" maxlength="20" pattern="(?=.*[a-zA-Z])(?=.*[0-9])[a-zA-Z0-9_]{8,20}" autocomplete="username" />
+      <p class="hint">영문과 숫자를 각각 1자 이상 포함, 8~20자 (밑줄 _ 도 사용 가능), 중복 불가. 로그인에만 쓰이고 다른 사람에게는 보이지 않아요.</p>
+
+      <label for="displayName">표시 이름 (닉네임)</label>
+      <input id="displayName" name="displayName" type="text" value="<%= form.displayName %>" required maxlength="30" autocomplete="nickname" />
+      <p class="hint">채팅·거래·후기 등에서 아이디 대신 다른 사람에게 보이는 이름이에요. 다른 사람과 중복될 수 없어요.</p>
+
+      <label for="password">비밀번호</label>
+      <input id="password" name="password" type="password" required minlength="10" maxlength="100" pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9!@#$%^&amp;*_+=?-]{10,100}" autocomplete="new-password" />
+      <p class="hint">영문과 숫자를 각각 1자 이상 포함, 10~100자 (특수문자 !@#$%^&amp;*_+=?- 도 사용 가능)</p>
+
+      <label for="passwordConfirm">비밀번호 확인</label>
+      <input id="passwordConfirm" name="passwordConfirm" type="password" required minlength="10" maxlength="100" pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9!@#$%^&amp;*_+=?-]{10,100}" autocomplete="new-password" />
+
+      <label for="name">이름</label>
+      <input id="name" name="name" type="text" value="<%= form.name %>" required maxlength="30" autocomplete="name" />
+      <p class="hint">나중에 아이디 찾기에 쓰여요</p>
+
+      <%- include('partials/birthDateFields', { form: form }) %>
+
+      <label for="email">이메일</label>
+      <input id="email" name="email" type="email" value="<%= form.email %>" required maxlength="254" autocomplete="email" />
+      <p class="hint">나중에 비밀번호 찾기에 쓰여요</p>
+
+      <button type="submit">가입하기</button>
+    </form>
+    <p class="muted">이미 계정이 있으신가요? <a href="/login">로그인</a></p>
+  </div>
+</div>
+<script src="/js/passwordStrength.js" defer></script>
+<script src="/js/displayNameCheck.js" defer></script>
+<%- include('partials/footer') %>

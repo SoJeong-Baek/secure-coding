@@ -1,0 +1,1 @@
+<% const _filled = Math.max(0, Math.min(5, Math.round(rating || 0))); %><span class="stars"><%= '★'.repeat(_filled) %><span class="stars__empty"><%= '★'.repeat(5 - _filled) %></span></span>

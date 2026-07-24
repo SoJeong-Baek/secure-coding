@@ -1,0 +1,10 @@
+  </main>
+  <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/socket-init.js"></script>
+    <script src="/js/notifications.js" defer></script>
+    <script src="/js/chatAlert.js" defer></script>
+    <script src="/js/favoriteCards.js" defer></script>
+  <% } %>
+</body>
+</html>

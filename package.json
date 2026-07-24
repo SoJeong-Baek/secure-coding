@@ -1,0 +1,30 @@
+{
+  "name": "tiny-secondhand-shop",
+  "version": "1.0.0",
+  "description": "Tiny Second-hand Shopping Platform - a small campus-style secondhand marketplace with auth, product listings, global/1:1 chat, and report-based moderation.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node db/seed.js",
+    "create-admin": "node db/createAdmin.js",
+    "test": "node --test test/validators.test.js test/rateLimiter.test.js test/suspension.test.js test/integration.test.js test/payments.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "better-sqlite3": "^11.3.0",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "express-session": "^1.18.0",
+    "helmet": "^7.1.0",
+    "multer": "^2.0.0",
+    "nodemailer": "^9.0.3",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}

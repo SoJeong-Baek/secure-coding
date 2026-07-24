@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h1>찜 목록</h1>
+  <% if (products.length === 0) { %>
+    <p class="muted">찜한 상품이 없습니다.</p>
+  <% } else { %>
+    <ul class="product-grid">
+      <% products.forEach(function (p) { %>
+        <li class="product-card">
+          <a href="/products/<%= p.id %>">
+            <span class="product-card__media">
+              <% if (p.image_path) { %>
+                <img class="product-card__thumb" src="<%= p.image_path %>" alt="<%= p.name %>" />
+              <% } else { %>
+                <span class="product-card__thumb product-card__thumb--empty">사진 없음</span>
+              <% } %>
+              <span class="product-card__favorite">💛</span>
+            </span>
+            <span class="product-card__name">
+              <%= p.name %>
+              <% if (p.sold_at) { %><span class="sold-badge">판매완료</span>
+              <% } else if (p.is_pending_confirmation) { %><span class="sold-badge sold-badge--pending">거래중</span><% } %>
+            </span>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

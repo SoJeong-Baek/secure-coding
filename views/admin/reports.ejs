@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+<div class="card">
+  <h1>신고 관리</h1>
+  <%- include('_nav') %>
+  <p class="muted">최근 접수된 신고 순으로 표시됩니다. 총 <%= reports.length %>건</p>
+
+  <% if (reports.length === 0) { %>
+    <p class="muted">접수된 신고가 없습니다.</p>
+  <% } else { %>
+    <table class="table admin-table">
+      <thead>
+        <tr>
+          <th>대상</th>
+          <th>신고자</th>
+          <th>사유</th>
+          <th>일시</th>
+          <th>관리자 작업</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% reports.forEach(function (r) { %>
+          <tr>
+            <td>
+              <% if (!r.target) { %>
+                <span class="muted">(완전히 삭제됨)</span>
+              <% } else if (r.target_type === 'product') { %>
+                <% if (r.target.deleted) { %>
+                  <span><%= r.target.label %></span>
+                  <br /><span class="muted">휴지통에 있음 (<a href="/admin/trash">복구하기</a>)</span>
+                <% } else { %>
+                  <a href="/products/<%= r.target.id %>">[상품] <%= r.target.label %></a>
+                  <br /><span class="muted">상태: <%= r.target.status === 'active' ? '판매중' : '차단됨' %> · 누적 신고 <%= r.target.report_count %>건</span>
+                <% } %>
+              <% } else { %>
+                <a href="/users/<%= r.target.public_id %>">[사용자] <%= r.target.label %></a>
+                <br /><span class="muted">
+                  상태: <%= r.target.status === 'active' ? '활성' : '휴면' %><% if (r.target.suspensionLabel) { %> · <%= r.target.suspensionLabel %><% } %>
+                  · 누적 신고 <%= r.target.report_count %>건
+                </span>
+              <% } %>
+            </td>
+            <td><a href="/users/<%= r.reporter_public_id %>"><%= r.reporter_name %></a></td>
+            <td class="admin-reason"><%= r.reason %></td>
+            <td class="muted"><%= r.created_at %></td>
+            <td>
+              <% if (r.target && r.target_type === 'product' && !r.target.deleted) { %>
+                <form method="post" action="/admin/products/<%= r.target.id %>/delete" class="inline-form" onsubmit="return confirm('이 상품을 휴지통으로 이동하시겠습니까? (나중에 복구 가능)');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="button button--danger">상품 삭제</button>
+                </form>
+              <% } else if (r.target && r.target_type === 'user') { %>
+                <details>
+                  <summary>정지</summary>
+                  <form method="post" action="/admin/users/<%= r.target.id %>/suspend" onsubmit="return confirm('이 사용자를 정지하시겠습니까?');">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <select name="duration" required>
+                      <% Object.keys(durationLabels).forEach(function (key) { %>
+                        <option value="<%= key %>"><%= durationLabels[key] %></option>
+                      <% }) %>
+                    </select>
+                    <input type="text" name="reason" maxlength="500" placeholder="정지 사유 (선택)" />
+                    <input type="password" name="currentPassword" placeholder="관리자 확인용 비밀번호 입력" autocomplete="current-password" />
+                    <button type="submit" class="button button--danger">정지 적용</button>
+                  </form>
+                </details>
+                <form method="post" action="/admin/users/<%= r.target.id %>/reinstate" class="inline-form" onsubmit="return confirm('이 계정의 정지/휴면 상태를 해제하시겠습니까?');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="button">정지/휴면 해제</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

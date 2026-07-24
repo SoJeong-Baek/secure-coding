@@ -1,0 +1,13 @@
+<div class="image-uploader" data-image-uploader data-max="<%= maxImages %>">
+  <p class="image-uploader__header">상품이미지 <span class="image-uploader__count">(<span data-count>0</span>/<%= maxImages %>)</span></p>
+  <div class="image-uploader__grid" data-grid>
+    <label class="image-uploader__add" data-add-tile>
+      <span class="image-uploader__add-icon">📷</span>
+      <span>이미지 등록</span>
+      <input type="file" name="images" accept="image/png,image/jpeg,image/webp,image/gif" multiple data-file-input />
+    </label>
+  </div>
+  <input type="hidden" name="imageOrder" data-order-input />
+</div>
+<script type="application/json" data-existing-images><%- JSON.stringify((typeof images !== 'undefined' ? images : []).map(function (img) { return { id: img.id, url: img.image_path }; })) %></script>
+<script src="/js/imageUploader.js" defer></script>

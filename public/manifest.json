@@ -1,0 +1,11 @@
+{
+  "name": "천둥장터",
+  "short_name": "천둥장터",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    { "src": "/icon.png", "sizes": "400x400", "type": "image/png" }
+  ]
+}

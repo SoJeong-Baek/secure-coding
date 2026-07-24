@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h1>로그인</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <div class="form-centered">
+    <form method="post" action="/login" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <label for="username">아이디</label>
+      <input id="username" name="username" type="text" value="<%= form.username %>" autocomplete="username" required maxlength="20" />
+
+      <label for="password">비밀번호</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="100" />
+
+      <button type="submit">로그인</button>
+    </form>
+    <p class="muted">계정이 없으신가요? <a href="/register">회원가입</a></p>
+    <p class="muted"><a href="/find-id">아이디 찾기</a> · <a href="/find-password">비밀번호 찾기</a></p>
+  </div>
+</div>
+<%- include('partials/footer') %>

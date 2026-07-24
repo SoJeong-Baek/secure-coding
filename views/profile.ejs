@@ -1,0 +1,72 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h1><%= profile.display_name %>님의 프로필</h1>
+  <p class="muted">가입일: <%= profile.created_at %></p>
+  <div class="rating-summary">
+    <% if (ratingStats.count > 0) { %>
+      <%- include('partials/stars', { rating: ratingStats.average }) %>
+      <span class="rating-summary__value"><%= ratingStats.average.toFixed(1) %></span>
+      <span class="muted">(후기 <%= ratingStats.count %>개)</span>
+    <% } else { %>
+      <span class="muted">아직 받은 후기가 없습니다</span>
+    <% } %>
+  </div>
+  <p><%= profile.bio || '(소개글이 없습니다)' %></p>
+
+  <% if (currentUser.id !== profile.id) { %>
+    <div class="actions">
+      <a class="button" href="/chat/dm/<%= profile.public_id %>">1:1 채팅하기</a>
+    </div>
+
+    <details class="report-box">
+      <summary>이 사용자 신고하기</summary>
+      <form method="post" action="/users/<%= profile.public_id %>/report">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <label for="reason">신고 사유</label>
+        <textarea id="reason" name="reason" required maxlength="500" rows="3" placeholder="신고 사유를 입력해 주세요"></textarea>
+        <button type="submit" class="button button--danger">신고 제출</button>
+      </form>
+    </details>
+  <% } %>
+
+  <h2>등록한 상품</h2>
+  <% if (products.length === 0) { %>
+    <p class="muted">등록한 상품이 없습니다.</p>
+  <% } else { %>
+    <ul class="product-grid">
+      <% products.forEach(function (p) { %>
+        <li class="product-card">
+          <a href="/products/<%= p.id %>">
+            <span class="product-card__media">
+              <% if (p.image_path) { %>
+                <img class="product-card__thumb" src="<%= p.image_path %>" alt="<%= p.name %>" />
+              <% } else { %>
+                <span class="product-card__thumb product-card__thumb--empty">사진 없음</span>
+              <% } %>
+            </span>
+            <span class="product-card__name"><%= p.name %></span>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <h2>받은 후기</h2>
+  <% if (reviews.length === 0) { %>
+    <p class="muted">아직 받은 후기가 없습니다.</p>
+  <% } else { %>
+    <ul class="review-list">
+      <% reviews.forEach(function (r) { %>
+        <li class="review-item">
+          <div class="review-item__head">
+            <%- include('partials/stars', { rating: r.rating }) %>
+            <span class="review-item__author"><%= r.reviewer_name %></span>
+            <span class="muted review-item__date"><%= r.created_at %></span>
+          </div>
+          <% if (r.comment) { %><p class="review-item__comment"><%= r.comment %></p><% } %>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

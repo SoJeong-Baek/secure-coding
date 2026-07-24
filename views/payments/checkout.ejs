@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<div class="card card--narrow">
+  <h1>결제하기</h1>
+  <div class="checkout-summary">
+    <p class="checkout-summary__name"><%= product.name %></p>
+    <p class="price"><%= amount.toLocaleString('ko-KR') %>원</p>
+  </div>
+  <button
+    id="pay-button"
+    class="button"
+    type="button"
+    data-client-key="<%= clientKey %>"
+    data-customer-key="<%= customerKey %>"
+    data-order-id="<%= orderId %>"
+    data-amount="<%= amount %>"
+    data-order-name="<%= product.name %>"
+  >토스페이먼츠로 결제하기</button>
+  <p class="hint">결제가 완료되면 판매자 잔액에 자동으로 적립됩니다.</p>
+</div>
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<script src="/js/checkout.js" defer></script>
+<%- include('../partials/footer') %>

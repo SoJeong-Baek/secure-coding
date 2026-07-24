@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h1>알림</h1>
+  <% if (notifications.length === 0) { %>
+    <p class="muted">알림이 없습니다.</p>
+  <% } else { %>
+    <ul class="notification-list">
+      <% notifications.forEach(function (n) { %>
+        <li class="<%= n.is_read ? '' : 'notification-list__item--unread' %>">
+          <a href="<%= n.link || '#' %>"><%= n.message %></a>
+          <time class="muted"><%= n.created_at %></time>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

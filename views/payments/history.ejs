@@ -1,0 +1,85 @@
+<%- include('../partials/header') %>
+<div class="card">
+  <h1>거래 내역</h1>
+  <p class="muted">내 잔액: <%= currentUser.balance.toLocaleString('ko-KR') %>원</p>
+
+  <% if (payments.length === 0) { %>
+    <p class="muted">거래 내역이 없습니다.</p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>구분</th>
+          <th>상품</th>
+          <th>금액</th>
+          <th>상대방</th>
+          <th>상태</th>
+          <th>일시</th>
+          <th>배송 정보</th>
+          <th>후기</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% payments.forEach(function (p) { %>
+          <% const isBuyer = p.buyer_id === currentUser.id; %>
+          <% const review = reviewsByPayment.get(p.id); %>
+          <tr>
+            <td><%= isBuyer ? '구매' : '판매' %></td>
+            <td><%= p.product_name %></td>
+            <td><%= p.amount.toLocaleString('ko-KR') %>원</td>
+            <td><%= isBuyer ? p.seller_name : p.buyer_name %></td>
+            <td>
+              <% if (p.status === 'paid') { %>완료
+              <% } else if (p.status === 'pending') { %>대기중
+              <% } else if (p.status === 'cancelled') { %>판매자 취소(환불)
+              <% } else { %>실패
+              <% } %>
+            </td>
+            <td class="muted"><%= p.created_at %></td>
+            <td>
+              <% if (!p.shipping_address) { %>
+                <span class="muted">-</span>
+              <% } else { %>
+                <details>
+                  <summary>배송 정보 보기</summary>
+                  <p>받는 분: <%= p.recipient_name %></p>
+                  <p>주소: <%= p.shipping_address %><%= p.shipping_address_detail ? ' ' + p.shipping_address_detail : '' %></p>
+                  <p>연락처: <%= p.phone %></p>
+                  <% if (p.buyer_message) { %><p>요청사항: <%= p.buyer_message %></p><% } %>
+                </details>
+              <% } %>
+            </td>
+            <td>
+              <% if (!isBuyer || p.status !== 'paid') { %>
+                <span class="muted">-</span>
+              <% } else if (review) { %>
+                <%- include('../partials/stars', { rating: review.rating }) %>
+                <% if (review.comment) { %><p class="review-cell__comment muted"><%= review.comment %></p><% } %>
+              <% } else { %>
+                <details>
+                  <summary>후기 작성</summary>
+                  <form method="post" action="/payments/<%= p.id %>/review" class="review-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <label for="rating-<%= p.id %>">별점</label>
+                    <select id="rating-<%= p.id %>" name="rating" required>
+                      <option value="">선택</option>
+                      <option value="5">★★★★★ (5)</option>
+                      <option value="4">★★★★☆ (4)</option>
+                      <option value="3">★★★☆☆ (3)</option>
+                      <option value="2">★★☆☆☆ (2)</option>
+                      <option value="1">★☆☆☆☆ (1)</option>
+                    </select>
+                    <label for="comment-<%= p.id %>">후기 내용</label>
+                    <textarea id="comment-<%= p.id %>" name="comment" maxlength="500" rows="2"></textarea>
+                    <button type="submit" class="button">등록</button>
+                  </form>
+                </details>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

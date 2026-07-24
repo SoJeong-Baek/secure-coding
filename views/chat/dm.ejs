@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<div class="card chat-layout">
+  <aside class="chat-sidebar">
+    <h2>대화 상대</h2>
+    <ul class="chat-partner-list">
+      <li class="chat-partner-list__all"><a href="/chat">전체 채팅</a></li>
+      <% partners.forEach(function (p) { %>
+        <li class="<%= p.id === partner.id ? 'active' : '' %>">
+          <a class="chat-partner-link" href="/chat/dm/<%= p.public_id %>">
+            <span><%= p.display_name %></span>
+            <% if (p.unread_count > 0) { %><span class="chat-partner-badge"><%= p.unread_count %></span><% } %>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  </aside>
+  <section class="chat-main">
+    <h1><%= partner.display_name %>님과의 1:1 채팅</h1>
+    <% if (activeProduct) { %>
+      <a class="chat-product-banner" href="/products/<%= activeProduct.id %>">
+        💬 <strong><%= activeProduct.name %></strong> 상품에 대한 문의
+      </a>
+    <% } %>
+    <ul id="messages" class="chat-messages" data-room="<%= room %>" data-self="<%= currentUser.id %>" data-product-id="<%= activeProduct ? activeProduct.id : '' %>">
+      <% messages.forEach(function (m) { %>
+        <% const mine = m.sender_id === currentUser.id; %>
+        <li class="chat-msg <%= mine ? 'chat-msg--mine' : 'chat-msg--theirs' %>" data-id="<%= m.id %>">
+          <% if (!mine) { %><span class="chat-msg__sender"><%= m.sender_name %></span><% } %>
+          <div class="chat-msg__bubble">
+            <%= m.content %>
+            <% if (m.product_name) { %><a class="chat-message-tag" href="/products/<%= m.product_id %>">[<%= m.product_name %>]</a><% } %>
+          </div>
+          <time class="chat-msg__time"><%= m.created_at %></time>
+        </li>
+      <% }) %>
+    </ul>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" maxlength="1000" placeholder="메시지를 입력하세요" autocomplete="off" required />
+      <button type="submit">전송</button>
+    </form>
+  </section>
+</div>
+<script src="/js/chat.js" defer></script>
+<%- include('../partials/footer') %>

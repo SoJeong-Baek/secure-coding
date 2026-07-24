@@ -1,0 +1,45 @@
+<%- include('../partials/header') %>
+<div class="card">
+  <h1>상품 휴지통</h1>
+  <%- include('_nav') %>
+  <p class="muted">관리자가 삭제한 상품이 여기 보관됩니다. 복구하거나 영구 삭제할 수 있습니다.</p>
+
+  <% if (products.length === 0) { %>
+    <p class="muted">휴지통이 비어 있습니다.</p>
+  <% } else { %>
+    <table class="table admin-table">
+      <thead>
+        <tr>
+          <th>상품명</th>
+          <th>판매자</th>
+          <th>삭제 시각</th>
+          <th>관리자 작업</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% products.forEach(function (p) { %>
+          <tr>
+            <td><%= p.name %></td>
+            <td><a href="/users/<%= p.seller_public_id %>"><%= p.seller_name %></a></td>
+            <td class="muted"><%= p.deleted_at %></td>
+            <td>
+              <form method="post" action="/admin/products/<%= p.id %>/restore" class="inline-form" onsubmit="return confirm('이 상품을 복구하시겠습니까?');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button type="submit" class="button">복구</button>
+              </form>
+              <details>
+                <summary>영구 삭제</summary>
+                <form method="post" action="/admin/products/<%= p.id %>/purge" onsubmit="return confirm('정말로 영구 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="password" name="currentPassword" placeholder="관리자 확인용 비밀번호 입력" required autocomplete="current-password" />
+                  <button type="submit" class="button button--danger">영구 삭제</button>
+                </form>
+              </details>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

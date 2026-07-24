@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<div class="card card--narrow">
+  <h1>결제가 완료되었습니다</h1>
+  <p><%= payment.product_name %></p>
+  <p class="price"><%= payment.amount.toLocaleString('ko-KR') %>원</p>
+  <p class="muted">주문번호: <%= payment.order_id %></p>
+  <div class="actions">
+    <a class="button" href="/payments/history">거래 내역 보기</a>
+    <a class="button" href="/">홈으로</a>
+  </div>
+</div>
+<%- include('../partials/footer') %>

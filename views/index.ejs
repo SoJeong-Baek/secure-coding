@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+<div class="card">
+  <div class="card__head">
+    <h1>등록된 상품</h1>
+    <a class="button" href="/products/new">+ 상품 등록</a>
+  </div>
+  <% if (q) { %>
+    <p class="muted">"<%= q %>" 검색 결과 <%= products.length %>건 · <a href="/">초기화</a></p>
+  <% } %>
+  <% if (products.length === 0) { %>
+    <p class="muted"><%= q ? '검색 결과가 없습니다.' : '아직 등록된 상품이 없습니다.' %></p>
+  <% } else { %>
+    <ul class="product-grid">
+      <% products.forEach(function (p) { %>
+        <li class="product-card">
+          <div class="product-card__media">
+            <a href="/products/<%= p.id %>">
+              <% if (p.image_path) { %>
+                <img class="product-card__thumb" src="<%= p.image_path %>" alt="<%= p.name %>" />
+              <% } else { %>
+                <span class="product-card__thumb product-card__thumb--empty">사진 없음</span>
+              <% } %>
+            </a>
+            <% if (p.seller_id !== currentUser.id) { %>
+              <button
+                type="button"
+                class="product-card__favorite"
+                data-product-id="<%= p.id %>"
+                data-favorited="<%= favoritedIds.has(p.id) ? 'true' : 'false' %>"
+                data-csrf="<%= csrfToken %>"
+                aria-label="찜하기"
+              ><%= favoritedIds.has(p.id) ? '💛' : '🤍' %></button>
+            <% } %>
+          </div>
+          <a href="/products/<%= p.id %>">
+            <span class="product-card__name">
+              <%= p.name %>
+              <% if (p.sold_at) { %><span class="sold-badge">판매완료</span>
+              <% } else if (p.is_pending_confirmation) { %><span class="sold-badge sold-badge--pending">거래중</span><% } %>
+            </span>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

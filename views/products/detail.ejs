@@ -1,0 +1,141 @@
+<%- include('../partials/header') %>
+<div class="card">
+  <% if (product.status === 'blocked') { %>
+    <p class="error">이 상품은 신고 누적으로 차단되었습니다. (본인에게만 표시됨)</p>
+  <% } %>
+
+  <div class="product-detail">
+    <div class="product-detail__media">
+      <% if (images.length > 0) { %>
+        <div class="product-gallery">
+          <div class="product-gallery__viewport">
+            <img id="product-photo-main" class="product-photo" src="<%= images[0].image_path %>" alt="<%= product.name %>" />
+            <% if (images.length > 1) { %>
+              <button type="button" class="product-gallery__arrow product-gallery__arrow--prev" data-gallery-prev aria-label="이전 사진">‹</button>
+              <button type="button" class="product-gallery__arrow product-gallery__arrow--next" data-gallery-next aria-label="다음 사진">›</button>
+            <% } %>
+          </div>
+          <% if (images.length > 1) { %>
+            <div class="product-gallery__thumbs">
+              <% images.forEach(function (img, i) { %>
+                <img
+                  class="product-gallery__thumb<%= i === 0 ? ' is-active' : '' %>"
+                  src="<%= img.image_path %>"
+                  alt="<%= product.name %> 사진 <%= i + 1 %>"
+                  data-full="<%= img.image_path %>"
+                />
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="product-detail__info">
+      <h1>
+        <%= product.name %>
+        <% if (product.sold_at) { %><span class="sold-badge">판매완료</span>
+        <% } else if (isPendingConfirmation) { %><span class="sold-badge sold-badge--pending">거래중</span><% } %>
+      </h1>
+      <p class="price"><%= product.price.toLocaleString('ko-KR') %>원</p>
+      <p class="delivery-info">
+        <% if (product.parcel_delivery) { %>
+          📦 택배 거래 가능 · <%= product.shipping_fee_included ? '배송비 포함' : '배송비 별도' %>
+        <% } else { %>
+          📦 택배 거래 불가 (직거래만 가능)
+        <% } %>
+      </p>
+      <p class="muted">
+        판매자: <a href="/users/<%= product.seller_public_id %>"><%= product.seller_name %></a>
+        · <% if (sellerRating.count > 0) { %><%- include('../partials/stars', { rating: sellerRating.average }) %> <%= sellerRating.average.toFixed(1) %> (후기 <%= sellerRating.count %>개)<% } else { %>후기 없음<% } %>
+        · 찜 <span id="favorite-count"><%= favoriteCount %></span>
+      </p>
+
+      <% if (pendingPayment) { %>
+        <div class="pending-sale-banner">
+          <p>
+            💰 이 상품이 <%= pendingPayment.amount.toLocaleString('ko-KR') %>원에 결제되었습니다.
+            판매완료 처리하고 게시글을 삭제하시겠습니까?
+          </p>
+          <div class="actions">
+            <form
+              method="post"
+              action="/products/<%= product.id %>/confirm-sale"
+              class="inline-form"
+              onsubmit="return confirm('판매완료 처리하고 게시글을 삭제합니다. 계속할까요?');"
+            >
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <button type="submit" class="button">예, 판매완료 처리</button>
+            </form>
+            <form
+              method="post"
+              action="/products/<%= product.id %>/decline-sale"
+              class="inline-form"
+              onsubmit="return confirm('결제를 취소하고 다시 판매중 상태로 되돌립니다. 적립된 금액은 잔액에서 회수됩니다. 계속할까요?');"
+            >
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <button type="submit" class="button button--muted">거래취소</button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (isOwner) { %>
+        <div class="actions">
+          <a class="button" href="/products/<%= product.id %>/edit">수정</a>
+          <form method="post" action="/products/<%= product.id %>/delete" class="inline-form" onsubmit="return confirm('정말 삭제하시겠습니까?');">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="button button--danger">삭제</button>
+          </form>
+        </div>
+      <% } else { %>
+        <div class="actions-group">
+          <div class="actions actions--split">
+            <button
+              type="button"
+              id="favorite-toggle"
+              class="button"
+              data-product-id="<%= product.id %>"
+              data-favorited="<%= favorited ? 'true' : 'false' %>"
+              data-csrf="<%= csrfToken %>"
+            ><%= favorited ? '💛 찜 해제' : '🤍 찜하기' %></button>
+            <a class="button" href="/chat/dm/<%= product.seller_public_id %>?product=<%= product.id %>">판매자와 채팅하기</a>
+          </div>
+          <% if (product.status === 'active' && !product.sold_at && !isPendingConfirmation) { %>
+            <a class="button" href="/products/<%= product.id %>/buy">구매하기</a>
+          <% } else if (isPendingConfirmation) { %>
+            <p class="muted">거래중인 상품입니다. 판매자가 판매완료 확인 중이에요.</p>
+          <% } %>
+        </div>
+      <% } %>
+
+      <hr class="product-detail__divider" />
+      <p class="product-detail__description"><%= product.description || '(설명이 없습니다)' %></p>
+
+      <% if (!isOwner) { %>
+        <details class="report-box">
+          <summary>이 상품 신고하기</summary>
+          <form method="post" action="/products/<%= product.id %>/report">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label for="reason">신고 사유</label>
+            <textarea id="reason" name="reason" required maxlength="500" rows="3" placeholder="신고 사유를 입력해 주세요"></textarea>
+            <button type="submit" class="button button--danger">신고 제출</button>
+          </form>
+        </details>
+      <% } %>
+
+      <% if (isAdmin && !isOwner) { %>
+        <div class="admin-box">
+          <p class="muted">관리자 작업</p>
+          <form method="post" action="/admin/products/<%= product.id %>/delete" class="inline-form" onsubmit="return confirm('관리자 권한으로 이 상품을 삭제하시겠습니까?');">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="button button--danger">관리자 권한으로 삭제</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<script src="/js/favorite.js" defer></script>
+<script src="/js/gallery.js" defer></script>
+<%- include('../partials/footer') %>

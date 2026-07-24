@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= typeof title !== 'undefined' ? title + ' · 천둥장터' : '천둥장터' %></title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="/"><img class="brand__icon" src="/icon.png" alt="" width="28" height="28" />천둥장터</a>
+      <% if (currentUser) { %>
+        <form action="/" method="get" class="site-search">
+          <input type="text" name="q" maxlength="100" placeholder="상품명 검색" value="<%= typeof q !== 'undefined' ? q : '' %>" />
+          <button type="submit" aria-label="검색"><img class="site-search__icon" src="/icons/search.png" alt="" /></button>
+        </form>
+      <% } %>
+      <nav class="nav">
+        <% if (currentUser) { %>
+          <a href="/products/new">상품 등록</a>
+          <a href="/products/mine">내 상품</a>
+          <a href="/favorites">찜 목록</a>
+          <a href="/payments/history">거래 내역</a>
+          <% if (currentUser.role === 'admin') { %><a href="/admin/reports">관리자</a><% } %>
+          <a href="/chat" class="nav-icon-link" aria-label="전체 채팅">
+            <img
+              id="chat-nav-icon"
+              class="nav-icon"
+              src="<%= typeof hasUnreadDm !== 'undefined' && hasUnreadDm ? '/icons/chat-alert.png' : '/icons/chat.png' %>"
+              alt="전체 채팅"
+            />
+          </a>
+          <a href="/notifications" class="nav-icon-link" aria-label="알림">
+            <img
+              id="notifications-nav-icon"
+              class="nav-icon"
+              src="<%= typeof unreadNotifications !== 'undefined' && unreadNotifications > 0 ? '/icons/bell-alert.png' : '/icons/bell.png' %>"
+              alt="알림"
+            />
+          </a>
+          <a href="/mypage">마이페이지 (<%= currentUser.display_name %>)</a>
+          <form action="/logout" method="post" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="link-button">로그아웃</button>
+          </form>
+        <% } else { %>
+          <a href="/login">로그인</a>
+          <a href="/register">회원가입</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <% if (typeof flash !== 'undefined' && flash) { %>
+      <div class="flash"><%= flash %></div>
+    <% } %>
